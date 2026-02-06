@@ -47,25 +47,34 @@ class LLMClient:
         messages.append({"role": "user", "content": prompt})
 
         try:
+            request_json = {
+                "model": self.model,
+                "messages": messages,
+                "options": {"temperature": temperature},
+                "stream": False
+            }
+            logger.debug(f"  Request JSON: {request_json}")
+
             response = requests.post(
                 f"{self.base_url}/api/chat",
-                json={
-                    "model": self.model,
-                    "messages": messages,
-                    "options": {"temperature": temperature},
-                    "stream": False
-                },
+                json=request_json,
                 timeout=60
             )
             response.raise_for_status()
+            logger.debug(f"  Response status: {response.status_code}")
 
             # Parse response - handle both single JSON object and streaming responses
             response_text = response.text
+            logger.debug(f"  Response text (first 500 chars): {response_text[:500]}")
             result = None
 
             try:
                 # Try to parse as single JSON object
                 result = response.json()
+                if isinstance(result, dict):
+                    logger.debug(f"  Parsed result keys: {list(result.keys())}")
+                else:
+                    logger.debug(f"  Parsed result type: {type(result)}")
             except json.JSONDecodeError as e:
                 logger.warning(f"Failed to parse as single JSON: {e}. Trying to parse as streaming response...")
 
@@ -85,6 +94,10 @@ class LLMClient:
                     # Use the last object (should contain the complete response)
                     result = parsed_objects[-1]
                     logger.info(f"Parsed {len(parsed_objects)} streaming objects, using last one")
+                    if isinstance(result, dict):
+                        logger.debug(f"  Streamed result keys: {list(result.keys())}")
+                    else:
+                        logger.debug(f"  Streamed result type: {type(result)}")
                 else:
                     raise RuntimeError(f"Could not parse response as JSON: {response_text[:200]}...")
 
@@ -159,7 +172,7 @@ class LLMClient:
 
         Return a JSON object with this structure:
         {
-            "memory_type": "preference|profile|goal|project|fact|name",
+            "memory_type": One of: "preference", "profile", "goal", "project", "fact", "name",
             "content": "Clear description of the memory",
             "importance": 1-5 (5 = most important)
         }

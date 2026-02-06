@@ -119,17 +119,21 @@ class ChatController:
 
         # 1. Add user message to history
         self.chat_history.add_message("user", user_input)
+        logger.debug(f"  User message added to history: {user_input[:100]}{'...' if len(user_input) > 100 else ''}")
 
         # 2. Search relevant memories (if enabled)
         persistent_memories_text = None
         if self.enable_persistent_memory:
             relevant_memories = self.memory_searcher.search_relevant_memories(user_input)
+            logger.debug(f"  Found {len(relevant_memories)} relevant memories")
             persistent_memories_text = self.memory_searcher.format_memories_for_prompt(relevant_memories)
+            logger.debug(f"  Formatted memories: {persistent_memories_text[:200] if persistent_memories_text else 'None'}{'...' if persistent_memories_text and len(persistent_memories_text) > 200 else ''}")
         else:
             logger.info("Persistent memory bypassed (disabled)")
 
         # 3. Get chat history for prompt
         chat_history_text = self.chat_history.get_formatted_history()
+        logger.debug(f"  Chat history: {chat_history_text[:200] if chat_history_text else 'None'}{'...' if chat_history_text and len(chat_history_text) > 200 else ''}")
 
         # 4. Build prompt
         prompt = self.prompt_builder.build_prompt(
@@ -137,12 +141,15 @@ class ChatController:
             persistent_memories=persistent_memories_text,
             chat_history=chat_history_text
         )
+        logger.debug(f"  Prompt built, length: {len(prompt)}")
 
         # 5. Generate response
         assistant_response = self.llm_client.generate_response(prompt)
+        logger.debug(f"  Generated response length: {len(assistant_response)}")
 
         # 6. Add assistant response to history
         self.chat_history.add_message("assistant", assistant_response)
+        logger.debug(f"  Assistant response added to history")
 
         # 7. Extract and store memory (if enabled)
         if self.enable_persistent_memory:
@@ -154,20 +161,27 @@ class ChatController:
         """Extract memory from conversation and store if valid."""
         # Combine recent conversation for extraction
         recent_conversation = f"User: {user_input}\nAssistant: {assistant_response}"
+        logger.debug(f"  Recent conversation for extraction: {recent_conversation[:200]}{'...' if len(recent_conversation) > 200 else ''}")
 
         # Extract memory using LLM
         extracted = self.llm_client.extract_memory(recent_conversation)
         if not extracted:
+            logger.debug("  No memory extracted")
             return
 
+        logger.debug(f"  Extracted memory: {extracted}")
+
         # Apply validation and consent rules
-        if not self.memory_extractor.should_store_memory(extracted, recent_conversation):
+        should_store = self.memory_extractor.should_store_memory(extracted, recent_conversation)
+        if not should_store:
             logger.info("Memory extraction rejected (validation or consent)")
             return
+        logger.debug("  Memory validation/consent passed")
 
         # Generate embedding and store
         try:
             embedding = self.embedding_client.generate_embedding(extracted["content"])
+            logger.debug(f"  Embedding generated, length: {len(embedding)}")
             self.memory_store.insert_memory(
                 memory_type=extracted["memory_type"],
                 content=extracted["content"],

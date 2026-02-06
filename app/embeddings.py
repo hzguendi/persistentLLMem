@@ -35,16 +35,21 @@ class EmbeddingClient:
         logger.step("Embedding generation", f"Generating embedding for: {text[:50]}...")
 
         try:
+            request_json = {
+                "model": self.model,
+                "input": text
+            }
+            logger.debug(f"  Request JSON: {request_json}")
+
             response = requests.post(
                 f"{self.base_url}/v1/embeddings",
-                json={
-                    "model": self.model,
-                    "input": text
-                },
+                json=request_json,
                 timeout=30
             )
             response.raise_for_status()
             result = response.json()
+            logger.debug(f"  Response JSON keys: {list(result.keys())}")
+
             # Extract embedding from OpenAI-compatible response format
             # Expected format: {"data": [{"embedding": [float, ...], ...}], ...}
             embedding = []
@@ -56,9 +61,11 @@ class EmbeddingClient:
                         embedding = first_item["embedding"]
 
             if not embedding:
+                logger.debug(f"  Full response for debugging: {result}")
                 raise ValueError("Empty embedding returned or invalid response format")
 
             logger.info(f"  Embedding length: {len(embedding)}")
+            logger.debug(f"  First 5 embedding values: {embedding[:5]}")
             return embedding
 
         except requests.exceptions.ConnectionError:

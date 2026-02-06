@@ -100,6 +100,7 @@ All configuration is via environment variables in `docker-compose.yml`:
 | `MIN_IMPORTANCE` | `1` | Min importance to avoid eviction |
 | `CONSENT_REQUIRED` | `true` | Require consent for memory storage |
 | `MIN_SIGNAL_COUNT` | `2` | Times a signal must appear for implicit consent |
+| `LOG_LEVEL` | `INFO` | Control verbosity of logs (DEBUG shows requests/responses, SQL queries, etc.) |
 | `LLM_MODEL` | `llama3.2` | Ollama model for chat |
 | `EMBEDDING_MODEL` | `nomic-embed-text` | Ollama model for embeddings |
 
@@ -130,7 +131,7 @@ All configuration is via environment variables in `docker-compose.yml`:
 
 ## 📊 Observability
 
-All backend operations are logged with step numbers:
+All backend operations are logged with step numbers. Set `LOG_LEVEL=DEBUG` to see detailed request/response payloads, SQL queries, and embedding vectors.
 
 ```
 [STEP 1] Initialization: Starting chat controller

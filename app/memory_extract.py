@@ -36,6 +36,17 @@ class MemoryExtractor:
         memory_type = extracted_memory.get("memory_type")
         content = extracted_memory.get("content", "")
 
+        # Normalize memory type (handle pipe-separated combinations)
+        if "|" in memory_type:
+            # Take the first part that matches allowed types
+            for part in memory_type.split("|"):
+                if part.strip() in MEMORY_TYPES:
+                    memory_type = part.strip()
+                    break
+            else:
+                # If no valid part found, keep original for warning
+                pass
+
         if memory_type not in MEMORY_TYPES:
             logger.warning(f"Invalid memory type: {memory_type}")
             return False

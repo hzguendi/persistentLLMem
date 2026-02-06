@@ -45,6 +45,17 @@ def validate_memory_dict(memory: dict) -> bool:
     if not all(key in memory for key in required_keys):
         return False
 
+    # Normalize memory type (handle pipe-separated combinations)
+    memory_type = memory["memory_type"]
+    if "|" in memory_type:
+        # Take the first part that matches allowed types
+        for part in memory_type.split("|"):
+            if part.strip() in ["preference", "profile", "goal", "project", "fact", "name", "none"]:
+                memory_type = part.strip()
+                break
+        # Update the dict with normalized type
+        memory["memory_type"] = memory_type
+
     if memory["memory_type"] not in ["preference", "profile", "goal", "project", "fact", "name", "none"]:
         return False
 

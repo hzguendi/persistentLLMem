@@ -80,6 +80,7 @@ class MemoryStore:
             importance,
             datetime.utcnow().isoformat()
         ))
+        logger.debug(f"  SQL INSERT: memory_type={memory_type}, content={content[:30]}..., importance={importance}")
         self.conn.commit()
         memory_id = cursor.lastrowid
 
@@ -116,6 +117,7 @@ class MemoryStore:
             FROM memories
         """)
         rows = cursor.fetchall()
+        logger.debug(f"  SQL SELECT fetched {len(rows)} rows")
 
         # Deserialize embeddings and compute similarities
         memories = []
@@ -170,6 +172,7 @@ class MemoryStore:
             DELETE FROM memories
             WHERE created_at < ? AND importance < ?
         """, (cutoff_date, min_importance))
+        logger.debug(f"  SQL DELETE: cutoff_date={cutoff_date}, min_importance={min_importance}")
 
         deleted_count = cursor.rowcount
         self.conn.commit()
