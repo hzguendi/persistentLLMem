@@ -20,7 +20,7 @@ services:
       - EVICTION_ENABLED=true
       - MAX_MEMORY_AGE_DAYS=30
       - MIN_IMPORTANCE=1
-      - CONSENT_REQUIRED=true
+      - CONSENT_REQUIRED=false
       - MIN_SIGNAL_COUNT=2
       - LOG_LEVEL=INFO
     stdin_open: true  # Allow interactive input

@@ -36,4 +36,4 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 
 # Allowed memory types
-MEMORY_TYPES = ["preference", "profile", "goal", "project", "fact"]
+MEMORY_TYPES = ["preference", "profile", "goal", "project", "fact", "name"]

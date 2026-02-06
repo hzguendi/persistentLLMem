@@ -45,7 +45,7 @@ def validate_memory_dict(memory: dict) -> bool:
     if not all(key in memory for key in required_keys):
         return False
 
-    if memory["memory_type"] not in ["preference", "profile", "goal", "project", "fact", "none"]:
+    if memory["memory_type"] not in ["preference", "profile", "goal", "project", "fact", "name", "none"]:
         return False
 
     if not isinstance(memory["content"], str) or not memory["content"].strip():

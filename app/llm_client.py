@@ -159,7 +159,7 @@ class LLMClient:
 
         Return a JSON object with this structure:
         {
-            "memory_type": "preference|profile|goal|project|fact",
+            "memory_type": "preference|profile|goal|project|fact|name",
             "content": "Clear description of the memory",
             "importance": 1-5 (5 = most important)
         }

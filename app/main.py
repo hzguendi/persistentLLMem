@@ -106,9 +106,9 @@ class ChatController:
         if not extracted:
             return
 
-        # Apply consent rules
+        # Apply validation and consent rules
         if not self.memory_extractor.should_store_memory(extracted, recent_conversation):
-            logger.info("Memory extraction rejected by consent rules")
+            logger.info("Memory extraction rejected (validation or consent)")
             return
 
         # Generate embedding and store

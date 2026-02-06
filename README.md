@@ -219,6 +219,9 @@ Edit `MEMORY_TYPES` in `app/config.py` and update:
 - `app/memory_store.py` schema validation
 - `app/llm_client.py` extraction prompt
 - `app/memory_extract.py` validation
+- `app/utils.py` validation function
+
+Current memory types: `preference`, `profile`, `goal`, `project`, `fact`, `name`
 
 ### Extending Consent Rules
 Modify `MemoryExtractor._check_explicit_consent()` in `app/memory_extract.py` to add new consent phrases.

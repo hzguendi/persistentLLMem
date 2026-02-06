@@ -141,6 +141,23 @@ Check logs for semantic search:
 
 The assistant's response should reference Python preference.
 
+### Step 5: Name Extraction Example
+
+The system can also extract names as a `name` memory type. Try:
+
+```
+You: My name is Claude
+```
+
+With default settings (`CONSENT_REQUIRED=true`), this won't be stored due to consent rules.
+Check logs for:
+```
+[STEP X] Extracted memory: {'memory_type': 'name', 'content': 'Claude', 'importance': 5}
+[STEP X] Consent check failed: no explicit or implicit consent
+```
+
+To store names without explicit consent, set `CONSENT_REQUIRED=false` in `docker-compose.yml` and restart.
+
 ## 🔁 Part 3: Memory with Implicit Consent
 
 ### Step 1: Repeated Signals
@@ -363,6 +380,8 @@ Set `MIN_SIGNAL_COUNT=3` and restart. Implicit consent requires 3 repetitions.
 - Explicit: "Remember that I..."
 - Implicit: Repeated signals
 - Prevents storing transient or sensitive information
+- Configurable: Set `CONSENT_REQUIRED=false` to store all valid memories (including `name` type)
+- Memory types include: `preference`, `profile`, `goal`, `project`, `fact`, `name`
 
 ### 4. Observability Enables Debugging
 - Logs show every decision
