@@ -8,6 +8,7 @@ import sys
 from typing import Optional
 
 from app.config import LOG_LEVEL, LOG_FORMAT
+from app.colors import COLORS, LOG_COLORS, color_text
 
 
 class StepLogger:
@@ -39,18 +40,51 @@ class StepLogger:
         self.logger.error(message)
 
 
+class ColoredFormatter(logging.Formatter):
+    """Custom formatter that adds colors to log levels."""
+
+    def __init__(self, fmt: str = None, datefmt: str = None, style: str = '%'):
+        super().__init__(fmt=fmt, datefmt=datefmt, style=style)
+
+    def format(self, record: logging.LogRecord) -> str:
+        """Format the log record with colors."""
+        # Save original levelname
+        original_levelname = record.levelname
+        original_name = record.name
+
+        # Apply colors if output is a terminal
+        if sys.stdout.isatty():
+            # Color the levelname
+            color = LOG_COLORS.get(record.levelname, COLORS["RESET"])
+            record.levelname = f"{color}{record.levelname}{COLORS['RESET']}"
+
+            # Color the logger name (module) with dim cyan
+            record.name = f"{COLORS['DIM']}{COLORS['CYAN']}{record.name}{COLORS['RESET']}"
+
+        # Format the record
+        result = super().format(record)
+
+        # Restore original values (just in case)
+        record.levelname = original_levelname
+        record.name = original_name
+
+        return result
+
+
 def setup_logging():
     """Configure logging for the application."""
     # Clear any existing handlers
     logging.root.handlers.clear()
 
+    # Create a stream handler with colored formatter
+    stream_handler = logging.StreamHandler(sys.stdout)
+    formatter = ColoredFormatter(fmt=LOG_FORMAT)
+    stream_handler.setFormatter(formatter)
+
     # Configure root logger
     logging.basicConfig(
         level=getattr(logging, LOG_LEVEL),
-        format=LOG_FORMAT,
-        handlers=[
-            logging.StreamHandler(sys.stdout)
-        ]
+        handlers=[stream_handler]
     )
 
     # Silence noisy loggers

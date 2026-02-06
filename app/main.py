@@ -21,6 +21,60 @@ from app.memory_eviction import MemoryEvictor
 from app.chat_history import ChatHistory
 from app.prompt_builder import PromptBuilder
 
+from app.colors import COLORS, color_text
+
+# Helper functions for colored output (using imported COLORS)
+def bold(text: str) -> str:
+    return color_text(text, COLORS["BOLD"])
+
+def underline(text: str) -> str:
+    return color_text(text, COLORS["UNDERLINE"])
+
+def green(text: str) -> str:
+    return color_text(text, COLORS["GREEN"])
+
+def blue(text: str) -> str:
+    return color_text(text, COLORS["BLUE"])
+
+def cyan(text: str) -> str:
+    return color_text(text, COLORS["CYAN"])
+
+def yellow(text: str) -> str:
+    return color_text(text, COLORS["YELLOW"])
+
+def red(text: str) -> str:
+    return color_text(text, COLORS["RED"])
+
+def magenta(text: str) -> str:
+    return color_text(text, COLORS["MAGENTA"])
+
+def dim(text: str) -> str:
+    return color_text(text, COLORS["DIM"])
+
+def print_header(text: str) -> None:
+    """Print a formatted header."""
+    print(f"\n{color_text(text, COLORS['BOLD'], COLORS['CYAN'], COLORS['UNDERLINE'])}")
+
+def print_success(text: str) -> None:
+    """Print success message."""
+    print(color_text(text, COLORS['BOLD'], COLORS['GREEN']))
+
+def print_warning(text: str) -> None:
+    """Print warning message."""
+    print(color_text(text, COLORS['BOLD'], COLORS['YELLOW']))
+
+def print_error(text: str) -> None:
+    """Print error message."""
+    print(color_text(text, COLORS['BOLD'], COLORS['RED']))
+
+def print_info(text: str) -> None:
+    """Print informational message."""
+    print(color_text(text, COLORS['CYAN']))
+
+def print_debug(text: str) -> None:
+    """Print debug message (dim)."""
+    print(color_text(text, COLORS["DIM"]))
+
 logger = StepLogger(__name__)
 
 
@@ -125,40 +179,48 @@ class ChatController:
 
     def run_chat_loop(self):
         """Run interactive chat loop."""
-        print("\n" + "=" * 60)
-        print("Persistent Memory LLM Demo")
-        print("=" * 60)
-        print(f"Persistent memory: {'ENABLED' if self.enable_persistent_memory else 'DISABLED'}")
-        print(f"Bad memory mode: {'ENABLED' if ENABLE_BAD_MEMORY_MODE else 'DISABLED'}")
-        print("Type 'exit' to quit, 'clear' to clear chat history")
-        print("=" * 60)
+        print("\n" + color_text("=" * 60, COLORS["CYAN"], COLORS["BOLD"]))
+        print_header("Persistent Memory LLM Demo")
+        print(color_text("=" * 60, COLORS["CYAN"], COLORS["BOLD"]))
+
+        # Status indicators
+        memory_status = "ENABLED" if self.enable_persistent_memory else "DISABLED"
+        memory_color = COLORS["GREEN"] if self.enable_persistent_memory else COLORS["RED"]
+        print(f"{color_text('Persistent memory:', COLORS['BOLD'])} {color_text(memory_status, memory_color, COLORS['BOLD'])}")
+
+        bad_memory_status = "ENABLED" if ENABLE_BAD_MEMORY_MODE else "DISABLED"
+        bad_memory_color = COLORS["YELLOW"] if ENABLE_BAD_MEMORY_MODE else COLORS["GREEN"]
+        print(f"{color_text('Bad memory mode:', COLORS['BOLD'])} {color_text(bad_memory_status, bad_memory_color, COLORS['BOLD'])}")
+
+        print_info("Type 'exit' to quit, 'clear' to clear chat history")
+        print(color_text("=" * 60, COLORS["CYAN"], COLORS["BOLD"]))
 
         while True:
             try:
-                user_input = input("\nYou: ").strip()
+                user_input = input(f"\n{color_text('You:', COLORS['BOLD'], COLORS['GREEN'])} ").strip()
 
                 if not user_input:
                     continue
 
                 if user_input.lower() == "exit":
-                    print("Goodbye!")
+                    print_success("Goodbye!")
                     break
 
                 if user_input.lower() == "clear":
                     self.chat_history.clear()
-                    print("Chat history cleared")
+                    print_success("Chat history cleared")
                     continue
 
                 # Process message
                 response = self.process_message(user_input)
-                print(f"\nAssistant: {response}")
+                print(f"\n{color_text('Assistant:', COLORS['BOLD'], COLORS['CYAN'])} {response}")
 
             except KeyboardInterrupt:
-                print("\n\nInterrupted by user")
+                print_warning("\n\nInterrupted by user")
                 break
             except Exception as e:
                 logger.error(f"Error in chat loop: {e}")
-                print(f"\nError: {e}. Please try again.")
+                print_error(f"\nError: {e}. Please try again.")
 
         # Cleanup
         self.memory_store.close()
@@ -166,7 +228,7 @@ class ChatController:
 
 def signal_handler(sig, frame):
     """Handle Ctrl+C gracefully."""
-    print("\n\nExiting gracefully...")
+    print_info("\n\nExiting gracefully...")
     sys.exit(0)
 
 
@@ -180,7 +242,7 @@ def main():
         controller.run_chat_loop()
     except Exception as e:
         logger.error(f"Fatal error: {e}")
-        print(f"\nFatal error: {e}")
+        print_error(f"\nFatal error: {e}")
         sys.exit(1)
 
 
