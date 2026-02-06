@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: persistent-memory-app
+    volumes:
+      - ./db:/app/db  # Persist SQLite database
+      - ./app:/app/app  # Mount app code for development
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - LLM_MODEL=gemma3:1b
+      - EMBEDDING_MODEL=nomic-embed-text
+      - ENABLE_PERSISTENT_MEMORY=true
+      - ENABLE_BAD_MEMORY_MODE=false
+      - SIMILARITY_THRESHOLD=0.75
+      - HISTORY_LENGTH=5
+      - EVICTION_ENABLED=true
+      - MAX_MEMORY_AGE_DAYS=30
+      - MIN_IMPORTANCE=1
+      - CONSENT_REQUIRED=true
+      - MIN_SIGNAL_COUNT=2
+      - LOG_LEVEL=INFO
+    stdin_open: true  # Allow interactive input
+    tty: true  # Allocate pseudo-TTY
+    depends_on:
+      - sqlite-web
+    networks:
+      - memory-network
+
+  sqlite-web:
+    image: coleifer/sqlite-web
+    container_name: sqlite-web-ui
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./db:/data  # Same database directory
+    environment:
+      - SQLITE_DATABASE=/data/memory.db
+    networks:
+      - memory-network
+    command: ["sqlite_web", "--host", "0.0.0.0", "--port", "8080", "/data/memory.db"]
+
+networks:
+  memory-network:
+    driver: bridge
