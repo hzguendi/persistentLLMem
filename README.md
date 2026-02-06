@@ -203,18 +203,6 @@ persistent-memory-ollama-demo/
 
 ## 🔧 Development
 
-### Running Tests
-
-#### Setup Test Environment
-```bash
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
 ### Adding New Memory Types
 Edit `MEMORY_TYPES` in `app/config.py` and update:
 - `app/memory_store.py` schema validation

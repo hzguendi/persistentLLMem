@@ -15,7 +15,7 @@ services:
       - EMBEDDING_MODEL=nomic-embed-text
       - ENABLE_PERSISTENT_MEMORY=true
       - ENABLE_BAD_MEMORY_MODE=false
-      - SIMILARITY_THRESHOLD=0.75
+      - SIMILARITY_THRESHOLD=0.35
       - HISTORY_LENGTH=5
       - EVICTION_ENABLED=true
       - MAX_MEMORY_AGE_DAYS=30
