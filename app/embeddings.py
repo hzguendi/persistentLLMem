@@ -39,16 +39,24 @@ class EmbeddingClient:
                 f"{self.base_url}/v1/embeddings",
                 json={
                     "model": self.model,
-                    "prompt": text
+                    "input": text
                 },
                 timeout=30
             )
             response.raise_for_status()
             result = response.json()
-            embedding = result.get("embedding", [])
+            # Extract embedding from OpenAI-compatible response format
+            # Expected format: {"data": [{"embedding": [float, ...], ...}], ...}
+            embedding = []
+            if isinstance(result, dict) and "data" in result:
+                data = result["data"]
+                if isinstance(data, list) and len(data) > 0:
+                    first_item = data[0]
+                    if isinstance(first_item, dict) and "embedding" in first_item:
+                        embedding = first_item["embedding"]
 
             if not embedding:
-                raise ValueError("Empty embedding returned")
+                raise ValueError("Empty embedding returned or invalid response format")
 
             logger.info(f"  Embedding length: {len(embedding)}")
             return embedding
