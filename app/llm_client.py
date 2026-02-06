@@ -52,19 +52,69 @@ class LLMClient:
                 json={
                     "model": self.model,
                     "messages": messages,
-                    "options": {"temperature": temperature}
+                    "options": {"temperature": temperature},
+                    "stream": False
                 },
                 timeout=60
             )
             response.raise_for_status()
-            result = response.json()
+
+            # Parse response - handle both single JSON object and streaming responses
+            response_text = response.text
+            result = None
+
+            try:
+                # Try to parse as single JSON object
+                result = response.json()
+            except json.JSONDecodeError as e:
+                logger.warning(f"Failed to parse as single JSON: {e}. Trying to parse as streaming response...")
+
+                # Try to parse as streaming response (multiple JSON objects, one per line)
+                lines = response_text.strip().split('\n')
+                parsed_objects = []
+                for line in lines:
+                    line = line.strip()
+                    if line:
+                        try:
+                            obj = json.loads(line)
+                            parsed_objects.append(obj)
+                        except json.JSONDecodeError:
+                            logger.warning(f"Failed to parse line as JSON: {line[:100]}...")
+
+                if parsed_objects:
+                    # Use the last object (should contain the complete response)
+                    result = parsed_objects[-1]
+                    logger.info(f"Parsed {len(parsed_objects)} streaming objects, using last one")
+                else:
+                    raise RuntimeError(f"Could not parse response as JSON: {response_text[:200]}...")
 
             # Extract assistant message
-            if "message" in result and "content" in result["message"]:
+            if result is None:
+                raise RuntimeError("No valid JSON response found")
+
+            # Try multiple possible response formats
+            assistant_response = ""
+
+            # 1. Standard Ollama format: {"message": {"content": "..."}}
+            if "message" in result and isinstance(result["message"], dict) and "content" in result["message"]:
                 assistant_response = result["message"]["content"]
-            else:
-                # Fallback for different response format
-                assistant_response = result.get("response", "")
+
+            # 2. Alternative format: {"response": "..."}
+            elif not assistant_response and "response" in result:
+                assistant_response = result["response"]
+
+            # 3. Direct content field: {"content": "..."}
+            elif not assistant_response and "content" in result:
+                assistant_response = result["content"]
+
+            # 4. Check if result itself is a string (unlikely but possible)
+            elif not assistant_response and isinstance(result, str):
+                assistant_response = result
+
+            # If still empty, log the result structure for debugging
+            if not assistant_response:
+                logger.warning(f"Could not extract response from result: {result}")
+                assistant_response = ""
 
             logger.info(f"  Response length: {len(assistant_response)} characters")
             logger.debug(f"  Full response: {assistant_response[:200]}...")
